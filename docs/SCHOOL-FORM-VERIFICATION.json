@@ -1,0 +1,96 @@
+{
+  "status": "requested_school_form_changes_verified",
+  "scope": "Latest request only: auto-next school ID and GSheet-derived owner dropdown",
+  "sourceReadOnly": {
+    "checkedAt": "2026-11-22T12:50:19.171Z",
+    "scope": "Data Sekolah read-only",
+    "rows": 188,
+    "ownerOptionCount": 3,
+    "patterns": [
+      {
+        "prefix": "SCH",
+        "count": 188,
+        "width": 4,
+        "maxId": "SCH0188",
+        "nextId": "SCH0189"
+      }
+    ],
+    "notSequential": 0,
+    "productionForm": {
+      "nextId": "SCH0189",
+      "ownerOptionCount": 3
+    },
+    "sourceCellsWritten": 0
+  },
+  "focusedUI": {
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "helperUnit": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "build": 0,
+  "sourceHashes": {
+    "src/utils/record-options.mjs": "65a38242bdd1880e8d4e0b8d53610b9b14e6895dd3aa5b900f0ce2cfbe4c1af9",
+    "src/components/shared/RecordDialog.jsx": "371871f0760751edbdab5251b8b820aba6bbf3fb479e0db4e34f610343d5bced",
+    "shared/records.mjs": "b20f4685b4601e5c4c6d767d3da09177175febe3def657bb4eec5531478c7855",
+    "tests/record-options.test.mjs": "358e522316973c074fac24ed40363d8fb8baea9bb1986606c86b02ff4b0f9386",
+    "tests/records-frontend.test.mjs": "f013dc49d058f98b93781aceed04fadfb6efd010241ae8ccbd58d28289b326ad",
+    "tests/e2e/records.spec.mjs": "6a8f0583fd58dcba323248fc84c811bebe524fbb52bdcd318180cb3b58d12d6c",
+    "tests/records-schema.test.mjs": "4b44ba554edfe97ad9e67281f219a120d384b3be63bbb0953ddeec18aceeb557",
+    "src/App.jsx": "2adab45b13d2707cd20b6f28d7ff64c20efce9e0e65cf50edae3b276ea94b198",
+    "shared/data.mjs": "fd27f390ef50a8462cfa4aecd6af6a99ff0cc2d03e6abb55b84d30d86bbf94c1",
+    "server/services/records.mjs": "b1c844f0f5d59bf1d49cf42e13f9759454d76f59c79f94679b55a7fe5123be05",
+    "server/services/google-sheets/records.mjs": "f9a9745ee9a33254da9039d67caf8e2568ba6c49fa1d39f7393bb55f0bebc5a4",
+    "server/services/deadline.mjs": "8be861da63c80d3346be672e98ce352e8ca9942582a1fb9bbbed6f28e7d0e809",
+    "package.json": "d3efd5248f150447399955e1e3a6cf11cfeb8e1cf8657e0590d4cad2c4597d66"
+  },
+  "fullSuite": {
+    "initial": [
+      "# tests 203",
+      "# pass 202",
+      "# fail 1",
+      "# cancelled 0",
+      "# skipped 0",
+      "# duration_ms 364832.4364"
+    ],
+    "initialFailure": "account navigation DOMContentLoaded timeout30000ms; no account assertion reached",
+    "exactAccountRecheck": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "confirmation": "Caller timed out420s; no final aggregate returned. Partial log contains navigation timeouts. NOT claimed GREEN."
+  },
+  "review": {
+    "passed": true,
+    "sourceHashesMatched": true,
+    "filesBound": 13,
+    "tests": 13,
+    "suggestions": [
+      "Non-blocking coverage: add a component case where the edited owner is absent from the supplied school snapshot, and a create-dialog case where background polling changes the source while the draft remains open. The preservation branches are safe by source inspection but are not directly exercised by the three new cases."
+    ],
+    "reportSha256": "3cfcb38ed245b41ea22bd54499f5f0c6518483d97743e5e27f1d3e2de97ad8f9"
+  },
+  "operationalCellsOrAccountsMutated": false,
+  "deploymentPerformed": false,
+  "verifiedAtUtc": "2026-11-22T13:12:01.601414+00:00",
+  "fixtureBrowser": {
+    "passed": true,
+    "desktopAndMobileCases": 4,
+    "skipped": 0,
+    "flaky": 0,
+    "sourceStableDuringRun": true,
+    "screenshotsInspected": true
+  },
+  "limitation": "Only the latest two school-form changes are closed. Full combined suite NOT claimed green (navigation timeouts). Prior broader live API/UI recovery remains separate. No live record write was used as a test."
+}

@@ -5,6 +5,7 @@ import { isIP } from 'node:net';
 import { isLoopback } from '../config/env.mjs';
 import { hashPassword, verifyPassword, readUsers, validateUser, publicUser } from '../services/users.mjs';
 import { AccountError, updateAccount } from '../services/account.mjs';
+import { canManageRecords } from '../services/records.mjs';
 
 const dummyHashPromise = hashPassword(randomBytes(40).toString('hex'));
 const DEMO_USER = Object.freeze({ id: 'demo-user', name: 'Pengguna DEMO — Fiktif', email: 'demo@example.invalid', role: 'coordinator' });
@@ -51,7 +52,7 @@ export async function installAuth(app, { config, options, cookieName }) {
     if (!req.user) delete req.session.auth;
     next();
   });
-  app.get('/api/auth/session', (req, res) => res.json({ user: req.user, demoAvailable: demoAvailable(req) }));
+  app.get('/api/auth/session', (req, res) => res.json({ user: req.user, demoAvailable: demoAvailable(req), canManageData: canManageRecords(config, req) }));
   app.post('/api/auth/login', ipLimit, accountLimit, async (req, res) => {
     const started = performance.now();
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';

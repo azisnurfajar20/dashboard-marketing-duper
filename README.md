@@ -1,21 +1,22 @@
-<<<<<<< HEAD
 # Dashboard Marketing Lapangan — LPK Duta Persada Yogyakarta
 
-Website internal, berbahasa Indonesia, untuk memantau sekolah, tier tahunan, kunjungan marketing, tindak lanjut, dan kualitas data. **Input/perubahan data tetap dilakukan di Google Sheets. Website tidak menulis ke spreadsheet.**
+Website internal berbahasa Indonesia untuk memantau dan mengelola sekolah, PIC, tier tahunan, kunjungan marketing, tindak lanjut, dan kualitas data. **Google Sheets tetap menjadi sumber utama; tambah/edit/hapus melalui dashboard menulis langsung ke spreadsheet setelah diaktifkan.** Semua akun approved yang login boleh mengelola data; demo dan anonim tidak. Panduan aktivasi: **`docs/CRUD.md`**.
+
+> **Pembagian terbaru:** Supabase hanya akun/login/sesi; seluruh CRUD marketing langsung Google Sheets. **Tidak perlu menjalankan SQL CRUD Supabase.** Pertahankan setup autentikasi yang sudah benar. Untuk menulis, service account perlu Editor pada file dan `SHEETS_WRITE_ENABLED=true`. Panduan: `docs/CRUD.md`; bukti terbaru: `docs/VERIFICATION-CRUD.md`.
 
 ## Lokasi dan kebutuhan
 
-- Folder proyek: `D:\marketing-dashboard`.
+- Folder terbaru: `D:\dashboard-marketing-supabase`.
 - Node.js 22.12 atau lebih baru dan npm.
 - Browser modern. Zona waktu perhitungan follow-up: `Asia/Jakarta`.
 
 ## Mulai cepat (Google Sheets lokal)
 
-Di File Explorer, buka `D:\marketing-dashboard`, lalu klik dua kali **`Jalankan Dashboard.cmd`**. Launcher membuka browser setelah koneksi dashboard terverifikasi. Jika dashboard sudah berjalan, launcher memakai server yang sama, bukan menjalankan server kedua.
+Di File Explorer, buka `D:\dashboard-marketing-supabase`. Setelah perubahan source, jalankan `npm run build` sebelum memakai **`Jalankan Dashboard.cmd`** agar hasil build terbaru tersedia. Jangan menjalankan instance kedua jika server lama masih memakai port yang sama.
 
-Konfigurasi lokal saat ini memakai **Google Sheets asli, read-only**, bukan demo. Buka `http://127.0.0.1:3001`, lalu masuk memakai akun lokal yang disetujui. Informasi login awal tersimpan hanya di file privat `C:\Users\Acer\AppData\Local\marketing-dashboard\secrets\akses-dashboard.txt`; jangan unggah isinya atau JSON key ke chat/Git. File `.env`, key, allowlist, cache, serta sesi tidak boleh dibagikan. Secret sesi yang sudah ada dipertahankan; key dan penyimpanan privat berada di luar folder proyek.
+Untuk lokal, buka `http://127.0.0.1:3001` dan masuk menggunakan akun approved dari penyimpanan yang dikonfigurasi. Versi Supabase memakai tabel `marketing_users`, bukan Supabase Auth. Ikuti `docs/DEPLOY-SUPABASE.md`; jangan mengganti secret atau membuat ulang akun yang sudah benar. File `.env`, key Google/Supabase, cache, dan sesi tidak boleh dibagikan.
 
-Lihat **Status data** untuk waktu sinkronisasi, status `Terhubung`, dan masalah sumber. Pembaruan otomatis dijadwalkan setiap lima menit; tombol **Perbarui data** mengambil data sumber segera. Input/perubahan tetap hanya di Google Sheets. `Riwayat Kunjungan` belum memiliki baris kunjungan saat uji koneksi nyata.
+Lihat **Status data** untuk waktu sinkronisasi, koneksi, dan masalah sumber. Tombol **Perbarui data** membaca sumber segera. Di Vercel, pembaruan bergantung pada permintaan saat cache kedaluwarsa, bukan timer background persisten. CRUD menulis langsung Google Sheets dan tidak membutuhkan tabel/RPC Supabase; Supabase hanya autentikasi. Untuk menulis diperlukan Editor pada file spreadsheet dan `SHEETS_WRITE_ENABLED=true`; defaultnya baca-saja. Pengujian pengembangan tidak mengubah baris operasional.
 
 Alternatif, dari terminal di folder proyek:
 
@@ -65,7 +66,13 @@ Tes perubahan kredensial memakai konfigurasi terpisah yang otomatis menjalankan 
 npx playwright test -c playwright.account.config.mjs
 ```
 
-Tes browser memerlukan Chromium Playwright:
+Tes browser CRUD memakai konfigurasi terpisah, Chrome terpasang, port 3120, workbook dan akun fiktif. Tidak boleh diarahkan ke produksi dan tidak memakai ulang server yang sudah berjalan:
+
+```bash
+npx playwright test -c playwright.records.config.mjs
+```
+
+Konfigurasi browser umum mengecualikan suite mutasi akun dan CRUD. Suite browser lama memerlukan Chromium Playwright:
 
 ```bash
 npx playwright install chromium
@@ -91,14 +98,14 @@ Lihat panduan lengkap di [`docs/GOOGLE-SHEETS.md`](docs/GOOGLE-SHEETS.md).
 Ringkasannya:
 
 1. Siapkan empat tab sesuai `docs/PRD.md`: `Data Sekolah`, `Data Pic Sekolah`, `Data Tier Sekolah`, `Riwayat Kunjungan`.
-2. Aktifkan Google Sheets API di proyek Google Cloud. Buat service account khusus dan berikan akun tersebut akses **Viewer** hanya pada spreadsheet yang diperlukan. Tidak perlu membuat spreadsheet publik.
+2. Aktifkan Google Sheets API di proyek Google Cloud. Berikan service account akses **Viewer** untuk baca-saja atau **Editor pada file spreadsheet** untuk CRUD. Jangan membuat spreadsheet publik dan jangan memberikan peran Project Editor Google Cloud hanya untuk mengedit satu file.
 3. Simpan berkas JSON kredensial secara privat, **di luar `public`, `src`, dan `dist`**, idealnya di luar folder proyek. Jangan mengirim kredensial melalui chat atau memasukkannya ke Git.
 4. Atur `.env`: `DATA_MODE=sheets`, `GOOGLE_SPREADSHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE`, `SESSION_SECRET` yang kuat, dan lokasi `USERS_FILE`.
 5. Tambahkan pengguna yang disetujui admin, misalnya `npm run create-user -- --name "Admin Marketing" --email "admin@example.org" --role coordinator`. Masukkan password melalui prompt tersembunyi; jangan menaruh password di argumen terminal, berkas publik, atau chat. Script menyimpan hash scrypt, bukan kata sandi biasa.
 6. Mulai ulang server. Masuk menggunakan akun yang dibuat. Periksa **Status data** sebelum menggunakan angka secara operasional.
 7. Cocokkan angka sekolah/tier/kunjungan dengan spreadsheet pada filter yang sama dan lakukan uji operasional bersama tim.
 
-Integrasi memakai scope `spreadsheets.readonly`. Sinkronisasi dijadwalkan setiap lima menit dan dapat diminta melalui **Perbarui data**. Kegagalan tidak mengubah cache terakhir menjadi nol dan tidak beralih diam-diam ke demo. Hilang/bergantinya kolom wajib menjadi kesalahan sinkronisasi, bukan dataset kosong.
+Pembaca memakai scope `spreadsheets.readonly`; penulis memakai `spreadsheets`. Aktivasi tulis dan perlindungan konflik dijelaskan di `docs/CRUD.md` dan menggantikan aturan baca-saja versi awal. Kegagalan sumber tidak boleh beralih diam-diam ke demo atau data nol. Hilang/bergantinya kolom wajib menjadi kesalahan sinkronisasi, bukan dataset kosong.
 
 ## Mengganti logo
 
@@ -115,7 +122,7 @@ src/styles/          Tema terpusat dan CSS khusus di luar komponen
 src/utils/           Format dan perilaku UI
 shared/              Normalisasi, validasi, filter, dan perhitungan bersama
 server/config/       Konfigurasi server dan pengguna privat
-server/services/     Sumber demo dan integrasi Google Sheets baca-saja
+server/services/     Sumber demo, sinkronisasi, dan penulisan Google Sheets
 server/middleware/   Login dan perlindungan request
 server/routes/       API
 scripts/             Utilitas administrasi lokal
@@ -133,6 +140,3 @@ scripts/             Utilitas administrasi lokal
 - Target performa diuji lokal terhadap fixture; waktu muat jaringan produksi dan kesesuaian dengan spreadsheet nyata perlu diverifikasi setelah integrasi dan deployment.
 
 Status penerimaan dan hasil pengujian akhir dicatat di `docs/ACCEPTANCE.md` dan `docs/VERIFICATION.md`.
-=======
-# dashboard-marketing
->>>>>>> 4a7a33a933891f4f3bec4b2e3f30f4299bda4130

@@ -1,0 +1,26 @@
+.record-dialog { border: 0; border-radius: 12px; padding: 0; width: min(680px, calc(100% - 32px)); max-height: calc(100dvh - 32px); color: var(--ink); background: var(--surface); box-shadow: 0 20px 80px #12365535; overflow-y: auto; }
+.record-dialog::backdrop { background: #12365580; }
+.record-dialog .modal-header { padding: 20px 24px 12px; border-bottom: 0; }
+.record-dialog .modal-title { font-size: 19px; }
+.record-dialog .modal-body { padding: 12px 24px 24px; }
+.record-dialog .modal-footer { padding: 16px 24px; background: #f8fafc; border-top: 1px solid var(--line); gap: 10px; }
+.record-description { padding: 0 24px; font-size: 12px; }
+.record-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; border: 0; }
+.record-field { min-width: 0; }
+.record-field-wide { grid-column: 1 / -1; }
+.record-hint { font-size: 11px; margin-top: 6px; }
+.record-required { margin-left: 6px; color: var(--muted); font-size: 10px; }
+.record-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.record-actions .btn { padding: 6px 9px; min-height: 36px; font-size: 11px; }
+.record-section-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 20px 15px; flex-wrap: wrap; }
+.record-conflict-action { display: block; width: 100%; margin-top: 12px; white-space: normal; text-align: left; }
+@media (max-width: 575px) {
+  .page-heading { flex-wrap: wrap; }
+  .record-fields { grid-template-columns: minmax(0, 1fr); }
+  .record-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+  .record-dialog .modal-header, .record-dialog .modal-footer { padding-left: 16px; padding-right: 16px; }
+  .record-dialog .modal-body { padding: 12px 16px 20px; }
+  .record-description { padding-left: 16px; padding-right: 16px; }
+  .record-dialog .modal-footer .btn { flex: 1; }
+  .page-heading-actions { flex-wrap: wrap; }
+}

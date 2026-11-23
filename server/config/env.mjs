@@ -76,6 +76,7 @@ export function readConfig(env = process.env, root = ROOT) {
   return Object.freeze({
     root, nodeEnv, mode, host, port, sessionSecret, spreadsheetId, serviceAccountFile, serviceAccountJson, usersFile,
     storageBackend, supabaseUrl, supabaseKey, isVercel,
+    sheetsWriteEnabled: env.SHEETS_WRITE_ENABLED === 'true',
     appOrigin, allowedOrigins: [...allowedOrigins], allowedHosts: [...new Set([...allowedOrigins].map((entry) => new URL(entry).host))],
     trustProxy: env.TRUST_PROXY === 'loopback',
     cacheDir, sessionDir,

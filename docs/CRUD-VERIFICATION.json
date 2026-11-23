@@ -1,0 +1,336 @@
+{
+  "status": "implementation_and_isolated_QA_complete",
+  "generatedAt": "2026-11-22T01:15:53.537476+07:00",
+  "project": "dashboard-marketing-supabase",
+  "dataBoundary": {
+    "marketingSSOT": "Google Sheets",
+    "accountsSessionsCoordination": "existing Supabase custom backend",
+    "testData": "isolated fictional workbooks and disposable accounts"
+  },
+  "unitTests": {
+    "tests": 180,
+    "pass": 180,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "build": {
+    "exitCode": 0,
+    "output": "dist/",
+    "warnings": [
+      "Chunk larger than 500 kB; non-blocking build/performance warning",
+      "Plugin timing diagnostic; non-blocking"
+    ]
+  },
+  "browserTests": {
+    "records": {
+      "startTime": "2026-11-21T17:47:32.410Z",
+      "duration": 48668.144,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "account": {
+      "startTime": "2026-11-21T17:48:23.804Z",
+      "duration": 60143.367,
+      "expected": 8,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "dashboard": {
+      "startTime": "2026-11-21T17:49:28.915Z",
+      "duration": 72579.155,
+      "expected": 22,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "browserPassed": 34,
+  "reviewVerdicts": {
+    "backend-final-review": {
+      "passed": true,
+      "summary": "PASS: B1/B2/B3 are closed against the current hash-bound backend implementation; parent cooldown preservation is correct. All 23 selected isolated regressions passed, including the original latency case with a durable committed receipt at 33.187 seconds under the actual 60-second deployment configuration. No remaining concrete security or logic blocker was found in scope.",
+      "suggestions": [
+        {
+          "id": "DEPLOYMENT_PREREQUISITE",
+          "severity": "non-blocking-for-source-review",
+          "message": "Owner must apply the updated supabase/crud.sql before deploying this backend for ANY Sheets/Supabase data reads, including when SHEETS_WRITE_ENABLED is false. Missing freshness RPC deliberately fails reads closed; this review does not establish that remote SQL is installed."
+        },
+        {
+          "id": "OPERATIONAL_LIMITS",
+          "severity": "non-blocking",
+          "message": "Retain documented manual-Sheets concurrency limitations and owner-approved reconciliation for pending/sending/uncertain receipts. No automatic unlock or live migration was authorized or performed."
+        }
+      ]
+    },
+    "frontend-final-review": {
+      "passed": true,
+      "summary": "PASS for the bounded read-only final frontend delta review. All 11 source hashes were verified, nine match the original independent PASS exactly, and only RecordDialog.jsx and SchoolsPage.jsx differ. Both changed files and the unchanged partial-validation dependency were inspected. Dirty-field updates omit untouched editable fields while validation restores immutable locator IDs; local NO_CHANGES exits before mutation dispatch and leaves the draft open. Existing error, draft, pending-submit, conflict, and uncertainty handling is retained. The obsolete read-only footer is corrected. No concrete blocking security or logic regression was found. This is a static source-review verdict, not new runtime, browser, backend, or deployment acceptance.",
+      "suggestions": [
+        {
+          "id": "F-S2",
+          "status": "inherited unchanged; non-blocking",
+          "title": "Consider validating mutation response envelopes and unknown gateway errors",
+          "detail": "The original PASS identified conditional defensive hardening for unrecognized mutation responses, without a demonstrated contract-conforming backend failure or duplicate commit. The API client and App hashes are unchanged, and the final dialog retains its existing error/uncertainty branch. That suggestion remains non-blocking; this delta review does not re-review the client or backend."
+        }
+      ]
+    },
+    "frontend-css-final-review": {
+      "passed": true,
+      "summary": "PASS for the read-only mobile CSS delta. The only change among the baseline's 11 bound sources is one added parent flex-wrap declaration inside the existing max-width:575px media query. It addresses the reported combined title/nonshrinking-action-row overflow by permitting a new flex line, without clipping or hiding content, changing controls, or affecting desktop layout or application logic. All 10 other baseline hashes match, and their final frontend PASS coverage is explicitly inherited. No blocking security or logic issue was found; this is static review, not a new browser/test/build result.",
+      "suggestions": [
+        {
+          "id": "F-S2",
+          "status": "inherited unchanged; non-blocking",
+          "title": "Consider validating mutation response envelopes and unknown gateway errors",
+          "detail": "Retained from the baseline final frontend PASS. Its API client, App, and dialog hashes still match exactly; this CSS-only delta neither changes nor re-reviews that defensive-hardening suggestion."
+        }
+      ]
+    },
+    "layout-copy-final-review": {
+      "passed": true,
+      "summary": "PASS: AppLayout.jsx differs from HEAD only by the requested literal paragraph replacement. No conditional, authentication, source-URL, event, hook, or style behavior changed. The new copy preserves Google Sheets as the primary source and describes permission-dependent management without granting CRUD access. The focused sidebar regression rejects the obsolete read-only claim and requires the permission-qualified replacement. Static review only; no suites or runtime checks were run.",
+      "suggestions": []
+    },
+    "deadline-test-final-review": {
+      "passed": true,
+      "summary": "PASS: the deterministic first-test delta verifies one absolute request budget, abort/rejection of an uncooperative operation, timer cleanup and refusal of operations after expiry; scoped mocks are restored and the five real-I/O regressions remain intact. The unchanged production deadline hash matches the prior independent backend review.",
+      "suggestions": []
+    }
+  },
+  "findingClosure": {
+    "B1": true,
+    "B2": true,
+    "B3": true
+  },
+  "reviewSupersessions": [
+    {
+      "review": "backend-final-review",
+      "file": "tests/records-deadline.test.mjs",
+      "supersededBy": "deadline-test-final-review"
+    },
+    {
+      "review": "frontend-final-review",
+      "file": "src/styles/records.css",
+      "supersededBy": "frontend-css-final-review"
+    }
+  ],
+  "reviewedFinalHashes": {
+    "server/services/records.mjs": "680cb4ebcef1ea55180064a50816d9644fe538b68e5b3af3bd1d0f82ed4802ff",
+    "server/services/google-sheets/records.mjs": "f9a9745ee9a33254da9039d67caf8e2568ba6c49fa1d39f7393bb55f0bebc5a4",
+    "server/services/google-sheets/writer.mjs": "f5a77893ed0fbdc9c073b8e77f1eaa1bb6e58835218941ceffb5968caa7fedf8",
+    "server/routes/records.mjs": "e0275c65e757dd01f4fd4e86dde989ce79204fc8654d22500616ce2aa40930cf",
+    "supabase/crud.sql": "51c3605633584e3e34f27f5242a2b23f70787bc50464c8f6d6e69c73a9dabd20",
+    "server/app.mjs": "e50723e212bf1584d0116a2372fd4297599a30adc4e30af5f120f4bd6c9a29cc",
+    "server/config/env.mjs": "b37e4d3c5a69a905c18831ba32002ed957d9ad34bb953835d778bfdedff07978",
+    "server/routes/auth.mjs": "4180356253da28aa5362e75ca7be96b1085988c041ca7e78108c97451bcb6248",
+    "server/services/sync.mjs": "c2a32b3ff08d330af55a61a3120e4244b4b0e576b7c03c8616414b82fa3ea021",
+    "shared/data.mjs": "fd27f390ef50a8462cfa4aecd6af6a99ff0cc2d03e6abb55b84d30d86bbf94c1",
+    "shared/records.mjs": "d149529987e19794e0ec4031e59599195824b4c5031e6185103fc13883e1c2f9",
+    "server/services/google-sheets/loader.mjs": "0786c57efe14f1dd59a598dc477864b1f7b3375263cacbf71483a86bd3022aa4",
+    "server/services/supabase.mjs": "d9a4045f434fae6b6a69115e51855d040e1bb496ee8248eb00f0687fef61fb6c",
+    "server/middleware/security.mjs": "1fcf38d7eb2cea95d2850ae36627eac1f04e1128a1c250d23b2b1a531074f526",
+    "server/services/users.mjs": "a43d756a6e3f10ffe06a97dc7144ab9ba4d55eb5e3f0021610514df924092661",
+    "tests/helpers/records-fixture.mjs": "5ab1dc093370937aee5e9e54e80f231677f3bbd303b844b19506485a1e7e1dd9",
+    "package.json": "d3efd5248f150447399955e1e3a6cf11cfeb8e1cf8657e0590d4cad2c4597d66",
+    "tests/records.test.mjs": "9b472809c1ba184a08bbb0b24e5459417432d9ebf19b1e881d7c794fb11a0458",
+    "tests/records-coordination.test.mjs": "2ed6eab311517afe193b079aaf2b7f3a5f6ac615a5866d6bcb8b149e295135f9",
+    "tests/records-sync.test.mjs": "b0d93f74d2bf788b32b3512a67a418b83e2c74963d10e179e99a43440b23e31a",
+    "tests/records-schema.test.mjs": "b46f84e1d77c23b4aac336f0fa238b90261fcaf837c32445539e26d9937d9571",
+    "tests/sheets-writer.test.mjs": "95d6778501f674ccab1abef2c3810e8216104f4eb6031458566513e90f50bf34",
+    "tests/sheets-records.test.mjs": "e6472671714565489fd4c1f7e147db1c42c54cec41d14c46f819e0d9bf3c2561",
+    "supabase/setup.sql": "979392f420da470d6338d1ac2ed8361918bc82cd5c0dfede136fa91d25c3ae91",
+    "api/index.mjs": "e5c8e98e42692e357bbc777ca983db5ec5a34c3030de8296df3ff00d45b9d66e",
+    "vercel.json": "2d05fd15a657eb76fea372be4065cbd7eab5deed565980f7aa0458fa7adeb288",
+    "node_modules/google-auth-library/build/src/auth/oauth2client.js": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+    "node_modules/google-auth-library/build/src/auth/jwtclient.js": "db4bc49b3fb65db1acf759c5c2a52f57f1d8bc3023df102b39102b9eeae44c03",
+    "node_modules/google-auth-library/build/src/auth/authclient.js": "2cb3aad4b2985d7b7fb0123f36e9d3b837857be4e4638f61f5cdf37624ca8a9e",
+    "node_modules/gaxios/build/cjs/src/gaxios.js": "6a4626a519c785f7a7e2a1ff267a8a2cff9e5694beba34988579abdaee16e316",
+    "server/services/google-sheets/response.mjs": "7a30ac19dcd7173640450ea5f357e1fab1d64df69b7c2ba5356efae769849e17",
+    "server/services/deadline.mjs": "3754af65eac5efb638215a431080065a7b4451f2b911250074780f8c56517574",
+    "tests/records-freshness.test.mjs": "6fb0fbc0349702e797b5f321357a46e1090a67ff7723d234c9c5f1dc7911c8ba",
+    "tests/records-deadline.test.mjs": "61cd5912eb180d7a2adc77a803bcfade972cc5a10fd24534fee0b61188951218",
+    "tests/sheets-response-limit.test.mjs": "e26e2bdab96624b226e3cd4b704cea4593365ac779bb31b61f058db73bbe3b93",
+    "tests/sync.test.mjs": "22d5a59fadb8a76a70ea5108631b50a28ab9dcec11c22417f163795636e1104b",
+    "tests/supabase.test.mjs": "d590319852355321a285d4d9ee0c6482d01f0af23c8b88b7b63b51edb601e2fb",
+    "tests/google-credentials.test.mjs": "736fab8c50e88790af53b72b404555b364cbd59f93037a11963e12d71c8cdafa",
+    "tests/server.test.mjs": "5154667f0069f362cda8e19cd6cdb91b636e3f363dc8468766d38210ac675529",
+    "tests/records-tombstones.test.mjs": "3f6189eb0b7581c514bb07056da4ba580b718f6f184f0444f76f6b9931d1afd0",
+    "server/services/revocable-session-store.mjs": "17fb6e337ac6c355130d4e5326a13f168d5661966c463b93087d8d050042ffb9",
+    "src/App.jsx": "2adab45b13d2707cd20b6f28d7ff64c20efce9e0e65cf50edae3b276ea94b198",
+    "src/services/api/client.js": "cb4caeb98897da72270fa1f2898a918976ba515d54cc8eb3107a8b24ce7316f9",
+    "src/components/shared/RecordControls.jsx": "076a884ed2b8956d2dde3e0e8cb26cfb22e51229ce2ddaeb0a068c03b1fd6846",
+    "src/components/shared/RecordDialog.jsx": "c22e5567ff60617eabeef061254fff2260200e8904f19b19cbb0999f866258f4",
+    "src/components/shared/VisitTable.jsx": "66d1b3285fc2a76b26924d73f4967d2b3b9f1be8a4f365bf97931e673792d175",
+    "src/pages/schools/SchoolsPage.jsx": "82a5f858b7e849b9865fe73e4d108902580e2eefc204e8c408a5409387663069",
+    "src/pages/schools/SchoolDetailPage.jsx": "910e2872e8e56852032769f5bee502188721283b07aa1e5e3ce79abd93e26ccf",
+    "src/pages/tiers/TiersPage.jsx": "c3c0e92a8783629760b0a4bd7024eb4f82c36931ac72e6912bbc680d5ce30068",
+    "src/pages/visits/VisitsPage.jsx": "76a52ce3e882860c06fb9663fdfa995073e3e503262c508a72a3f0cfd0ffb433",
+    "src/styles/records.css": "690baf62121b9fb8dede4e66b37a9ef7d9b3c78f8f55ee492ac15cf2453027dc",
+    "src/styles/theme.css": "69d147814a6449a5766c2db6e8f0b3d822214c31f2d5061370de3aa73dae1463",
+    "src/components/shared/PageHeader.jsx": "745ea5ae481ff713022d576745b8d2622c891b29af782a062f4a1e4c8168e0e0",
+    "src/main.jsx": "f7734f7657a15fd12d260762240a32f8bc0a76715d3e928c2e3598432e82fe52",
+    "src/components/layout/AppLayout.jsx": "2549ffd56c513b51597461b6e02ed147404df2e7e9033b1f90818284e740a135",
+    "tests/frontend.test.mjs": "d85ef6a51c6b15e0b4e208590ff3ec0d4ded8b28ac61cac6bf9953447161419d"
+  },
+  "sourceManifestSHA256": "fd4ee82658deb75f730494aeaa8e1ca29bf49cc64a198bcdefd230e603929191",
+  "sourceHashesAtFinalTest": {
+    "api/index.mjs": "e5c8e98e42692e357bbc777ca983db5ec5a34c3030de8296df3ff00d45b9d66e",
+    "package.json": "d3efd5248f150447399955e1e3a6cf11cfeb8e1cf8657e0590d4cad2c4597d66",
+    "playwright.account.config.mjs": "f0994d3f3a0e68f67cddc59aa49624b6f7be1b07f9e5b25ffa740a3ed285f391",
+    "playwright.config.mjs": "0043062d3f306d9d26e45184fc6b16668680974605aa429cb4fb3cf915b1ed18",
+    "playwright.records.config.mjs": "228c4e613e88452af61c2458794996fd72048abf91d33f949eeda0fbef7da9ad",
+    "server/app.mjs": "e50723e212bf1584d0116a2372fd4297599a30adc4e30af5f120f4bd6c9a29cc",
+    "server/config/env.mjs": "b37e4d3c5a69a905c18831ba32002ed957d9ad34bb953835d778bfdedff07978",
+    "server/config/private.mjs": "0d623fa2f8221b3bfb3475bd435c0c8baf1f9817c0716f6948020d217e160f4e",
+    "server/index.mjs": "b95ae51411a27164584b26f313a23c31194a390dbe616819b84ee74d5d76e978",
+    "server/middleware/security.mjs": "1fcf38d7eb2cea95d2850ae36627eac1f04e1128a1c250d23b2b1a531074f526",
+    "server/middleware/static.mjs": "d6238fa08da76f060458dd316b118888cb6c408e45e963399c214dd33b7e3537",
+    "server/routes/auth.mjs": "4180356253da28aa5362e75ca7be96b1085988c041ca7e78108c97451bcb6248",
+    "server/routes/records.mjs": "e0275c65e757dd01f4fd4e86dde989ce79204fc8654d22500616ce2aa40930cf",
+    "server/services/account.mjs": "eb8333c84a88ea210c2aa7621ef68c3fd5da0df45d7bbb483daefecab90c8850",
+    "server/services/deadline.mjs": "3754af65eac5efb638215a431080065a7b4451f2b911250074780f8c56517574",
+    "server/services/demo.mjs": "21421e295350b6a569b7d18fe1251cd7e655c99ae99011dabe49035046a9dbc4",
+    "server/services/google-sheets/loader.mjs": "0786c57efe14f1dd59a598dc477864b1f7b3375263cacbf71483a86bd3022aa4",
+    "server/services/google-sheets/records.mjs": "f9a9745ee9a33254da9039d67caf8e2568ba6c49fa1d39f7393bb55f0bebc5a4",
+    "server/services/google-sheets/response.mjs": "7a30ac19dcd7173640450ea5f357e1fab1d64df69b7c2ba5356efae769849e17",
+    "server/services/google-sheets/writer.mjs": "f5a77893ed0fbdc9c073b8e77f1eaa1bb6e58835218941ceffb5968caa7fedf8",
+    "server/services/records.mjs": "680cb4ebcef1ea55180064a50816d9644fe538b68e5b3af3bd1d0f82ed4802ff",
+    "server/services/revocable-session-store.mjs": "17fb6e337ac6c355130d4e5326a13f168d5661966c463b93087d8d050042ffb9",
+    "server/services/session-store.mjs": "c035511735e4c932c26fc90ff70a8d6a3551df607c13e1eaec82bccb557eeca9",
+    "server/services/supabase.mjs": "d9a4045f434fae6b6a69115e51855d040e1bb496ee8248eb00f0687fef61fb6c",
+    "server/services/sync.mjs": "c2a32b3ff08d330af55a61a3120e4244b4b0e576b7c03c8616414b82fa3ea021",
+    "server/services/users.mjs": "a43d756a6e3f10ffe06a97dc7144ab9ba4d55eb5e3f0021610514df924092661",
+    "shared/data.mjs": "fd27f390ef50a8462cfa4aecd6af6a99ff0cc2d03e6abb55b84d30d86bbf94c1",
+    "shared/records.mjs": "d149529987e19794e0ec4031e59599195824b4c5031e6185103fc13883e1c2f9",
+    "shared/selectors.mjs": "5dbe3c2b8419a950fcf8b78ac70766d5eefff3507808c36c6395589a9dc4309d",
+    "src/App.jsx": "2adab45b13d2707cd20b6f28d7ff64c20efce9e0e65cf50edae3b276ea94b198",
+    "src/components/layout/AppLayout.jsx": "2549ffd56c513b51597461b6e02ed147404df2e7e9033b1f90818284e740a135",
+    "src/components/layout/Brand.jsx": "40845864034afa53385adad65e86dbc7b6b1410bb22245360cc4a2c591481bea",
+    "src/components/shared/Badge.jsx": "b158d1d4415fd99ce5f0662d6b034d8c9446e35d57dc26928c4bd24e7334ec14",
+    "src/components/shared/Charts.jsx": "7c29d72b819dc2e218ecd18e2c071774020b4e4162000ee020405368eac99019",
+    "src/components/shared/DataTable.jsx": "60120089871fa6d53ffde1f0fd6e5f2796604072c8b8dd582bd7e4d8a09ab69a",
+    "src/components/shared/EmptyState.jsx": "2a1d5c58ed6c7cf24e8bbd103b1b7c19aade2af87d094a7f81a0c6c1114cb2c6",
+    "src/components/shared/Filters.jsx": "5bb1380b89f8d873c6d5a8c04964ba205ec1633d9a9776dcd569e835e3a3fbd3",
+    "src/components/shared/PageHeader.jsx": "745ea5ae481ff713022d576745b8d2622c891b29af782a062f4a1e4c8168e0e0",
+    "src/components/shared/RecordControls.jsx": "076a884ed2b8956d2dde3e0e8cb26cfb22e51229ce2ddaeb0a068c03b1fd6846",
+    "src/components/shared/RecordDialog.jsx": "c22e5567ff60617eabeef061254fff2260200e8904f19b19cbb0999f866258f4",
+    "src/components/shared/VisitTable.jsx": "66d1b3285fc2a76b26924d73f4967d2b3b9f1be8a4f365bf97931e673792d175",
+    "src/context/DashboardContext.jsx": "15f12abb92a42cafc7441de66c01a1dca466cc949285cc9f6022ad9605951ef7",
+    "src/main.jsx": "f7734f7657a15fd12d260762240a32f8bc0a76715d3e928c2e3598432e82fe52",
+    "src/pages/account/AccountPage.jsx": "7ab944476362ddd5a5510ebd9520affa6f7e84890368f157d2aae0690414ce3f",
+    "src/pages/auth/LoginPage.jsx": "cc98cf4c9c6af76989e4d9ff620ab4d56182c9a551b0b254c9970f5058686da7",
+    "src/pages/dashboard/DashboardPage.jsx": "b81bc4d4ffd7323d56553d7def0c4dec22e7b0ab381ef493bb29d1dd538a7fc3",
+    "src/pages/data-status/DataStatusPage.jsx": "5448659dc344be5b896b30c342d257d256b3a5b9b681747fe7d23b4e81eb577c",
+    "src/pages/follow-ups/FollowUpsPage.jsx": "7fda29035647c7a01f3fe19bc5b745faf397230b9cc0b7a1b23352301422426f",
+    "src/pages/schools/SchoolDetailPage.jsx": "910e2872e8e56852032769f5bee502188721283b07aa1e5e3ce79abd93e26ccf",
+    "src/pages/schools/SchoolsPage.jsx": "82a5f858b7e849b9865fe73e4d108902580e2eefc204e8c408a5409387663069",
+    "src/pages/tiers/TiersPage.jsx": "c3c0e92a8783629760b0a4bd7024eb4f82c36931ac72e6912bbc680d5ce30068",
+    "src/pages/visits/VisitsPage.jsx": "76a52ce3e882860c06fb9663fdfa995073e3e503262c508a72a3f0cfd0ffb433",
+    "src/services/api/client.js": "cb4caeb98897da72270fa1f2898a918976ba515d54cc8eb3107a8b24ce7316f9",
+    "src/styles/account.css": "4c07fff7d38d08f5ccb4bab0f82dd763b7c68e8a82a9daf38c3a2babe3803161",
+    "src/styles/records.css": "690baf62121b9fb8dede4e66b37a9ef7d9b3c78f8f55ee492ac15cf2453027dc",
+    "src/styles/theme.css": "69d147814a6449a5766c2db6e8f0b3d822214c31f2d5061370de3aa73dae1463",
+    "src/utils/account.mjs": "bdc9d1106dbcfa649583b242baf220edef926cb62d17d79ded1505c40c3f6061",
+    "src/utils/format.mjs": "e491836e8efa1f172104aa8faf5b58dc6d718f2f126d54c65362569012be8239",
+    "src/utils/presentation.mjs": "7952f4ce9a4fb4be592a83009b53f1f24c04c448b22c119a350f272b53f4951a",
+    "src/utils/routes.mjs": "8e77b71171347d1588816c5932e00ab99d11459951acf242c93369bea5c954fe",
+    "supabase/crud.sql": "51c3605633584e3e34f27f5242a2b23f70787bc50464c8f6d6e69c73a9dabd20",
+    "supabase/setup.sql": "979392f420da470d6338d1ac2ed8361918bc82cd5c0dfede136fa91d25c3ae91",
+    "tests/account-frontend.test.mjs": "883ce867ae59ae195c9bd6a721a3e0b8f4d862bc811c4232a5ed8c1e5d8db8b3",
+    "tests/account.test.mjs": "53a6fe3552f268ef246c46aa2cea4dbb2e660a117b7657b254dfd6b08666e586",
+    "tests/domain.test.mjs": "7f5f102de63f47a920a95330844f61c43c4b93b5a616cbe77ecd7f80162f8765",
+    "tests/e2e/account.spec.mjs": "35402e9004a162742db1958654b38eba5a1a8139139612db84b59c65d452a60b",
+    "tests/e2e/dashboard.spec.mjs": "d874a14ce571b1dcd4821566368b24d049b2391834c9c9566504a72d00a2ae07",
+    "tests/e2e/records.spec.mjs": "19af9d1c2af7ca0eb986ec71eb538332a307d2104d6ccd63a00e1ccef72a13dd",
+    "tests/fixtures/account-server.mjs": "2b3eb25ea000e325cef3157b7ce29f7927fd5ed35aa27ce1a42553688a9ff36c",
+    "tests/fixtures/records-server.mjs": "41861f8512a7ea44f3faf02279a122e9c3c2a1c0c67c0724a173559a562f6981",
+    "tests/frontend.test.mjs": "d85ef6a51c6b15e0b4e208590ff3ec0d4ded8b28ac61cac6bf9953447161419d",
+    "tests/google-credentials.test.mjs": "736fab8c50e88790af53b72b404555b364cbd59f93037a11963e12d71c8cdafa",
+    "tests/helpers/records-fixture.mjs": "5ab1dc093370937aee5e9e54e80f231677f3bbd303b844b19506485a1e7e1dd9",
+    "tests/launcher.test.mjs": "60c88ef38b98131ff7d40222cc5c3d8e100eec807d4624445e40dc90ce40d64b",
+    "tests/records-coordination.test.mjs": "2ed6eab311517afe193b079aaf2b7f3a5f6ac615a5866d6bcb8b149e295135f9",
+    "tests/records-deadline.test.mjs": "61cd5912eb180d7a2adc77a803bcfade972cc5a10fd24534fee0b61188951218",
+    "tests/records-e2e-safety.test.mjs": "abf9f4cf53b1b38c3152f2caec6a8632f1bb02a1c382ea87ec5ecac899ffd26d",
+    "tests/records-freshness.test.mjs": "6fb0fbc0349702e797b5f321357a46e1090a67ff7723d234c9c5f1dc7911c8ba",
+    "tests/records-frontend.test.mjs": "6ed57eb283a82440352d3009aef59f2ddecb1bfb831c7705331cbffa266887f9",
+    "tests/records-schema.test.mjs": "b46f84e1d77c23b4aac336f0fa238b90261fcaf837c32445539e26d9937d9571",
+    "tests/records-sync.test.mjs": "b0d93f74d2bf788b32b3512a67a418b83e2c74963d10e179e99a43440b23e31a",
+    "tests/records-tombstones.test.mjs": "3f6189eb0b7581c514bb07056da4ba580b718f6f184f0444f76f6b9931d1afd0",
+    "tests/records.test.mjs": "9b472809c1ba184a08bbb0b24e5459417432d9ebf19b1e881d7c794fb11a0458",
+    "tests/selectors.test.mjs": "064108451a3495f6b33ec7c0c8f9a2e04ac478b6eebb2b40140cc7ec05dd8ae1",
+    "tests/server.test.mjs": "5154667f0069f362cda8e19cd6cdb91b636e3f363dc8468766d38210ac675529",
+    "tests/session-race.test.mjs": "38e4f5184d71705a0cfdadc986272e54f8af9d73e0af20e2ad808f88b707e8ae",
+    "tests/sheets-records.test.mjs": "e6472671714565489fd4c1f7e147db1c42c54cec41d14c46f819e0d9bf3c2561",
+    "tests/sheets-response-limit.test.mjs": "e26e2bdab96624b226e3cd4b704cea4593365ac779bb31b61f058db73bbe3b93",
+    "tests/sheets-writer.test.mjs": "95d6778501f674ccab1abef2c3810e8216104f4eb6031458566513e90f50bf34",
+    "tests/supabase.test.mjs": "d590319852355321a285d4d9ee0c6482d01f0af23c8b88b7b63b51edb601e2fb",
+    "tests/sync.test.mjs": "22d5a59fadb8a76a70ea5108631b50a28ab9dcec11c22417f163795636e1104b",
+    "tests/theme.test.mjs": "6284affd69c0dc768de345c241bbc4dfbacc8dda8d5a4d34e16d7930c8c9fdad",
+    "tests/vite-security.test.mjs": "db3463f4e117bee0ad100c9e9f70bd78fd56428298140d8859cbb45b702cf2d2",
+    "vercel.json": "2d05fd15a657eb76fea372be4065cbd7eab5deed565980f7aa0458fa7adeb288"
+  },
+  "buildArtifactHashes": {
+    "dist\\index.html": "3b245425124454e7a95914555815af217ef5cee68f7c0f3acba3195f8e2ccfd0",
+    "dist\\assets\\dm-sans-latin-400-normal-BwCSEQnW.woff": "38702875fe179437d200e7ba6f7fab4d497ffe48117ef332029b2081751186ad",
+    "dist\\assets\\dm-sans-latin-400-normal-CW0RaeGs.woff2": "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006",
+    "dist\\assets\\dm-sans-latin-500-normal-B9HHJjqV.woff2": "19bf1984956517c35c2bd35b6cdedac12a21d6fcd3596c614ecdfb88b648909d",
+    "dist\\assets\\dm-sans-latin-500-normal-Dr3UlScf.woff": "7deb957e430b780ee3272d801af4f9f2211b1330ec40a312a8f25309eacb4034",
+    "dist\\assets\\dm-sans-latin-600-normal-Aqo67rzb.woff2": "6bb2b2645ba5eeaecf56322c543fa3a75b87b927977b9c03b1dabc4205089120",
+    "dist\\assets\\dm-sans-latin-600-normal-BmdmIIQ2.woff": "e7351257e49400eff05aca30a2007289194a900860d30c30770d8b8732897564",
+    "dist\\assets\\dm-sans-latin-700-normal-CUSSCpQX.woff": "af422a448ac00679a8dbb13532db3616829c5a35b58d3eeea5903ce17ad2e36a",
+    "dist\\assets\\dm-sans-latin-700-normal-DvUfVpUG.woff2": "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9",
+    "dist\\assets\\dm-sans-latin-ext-400-normal-BjWJ59Pq.woff": "3d63423c3204f61bb196d1ae3729b7f2871d87abd4403d198f4810923888c016",
+    "dist\\assets\\dm-sans-latin-ext-400-normal-BtiwyxMk.woff2": "962730c6ff7595f9499b0d963a3bccb2139d793f0fb31fbd87aed1881c020e0a",
+    "dist\\assets\\dm-sans-latin-ext-500-normal-BJfUCQsA.woff2": "e0a1d21584ba00798a3dbe90ef5f8a162741d454f52ab66630f9dc41da372b3d",
+    "dist\\assets\\dm-sans-latin-ext-500-normal-DR84L5F-.woff": "e1f67472aa96c6f60969c696ba8a9d36ed8ea26c2ff5c3e27ee29c664911575d",
+    "dist\\assets\\dm-sans-latin-ext-600-normal-4vooXBpG.woff2": "6406eb05e2eb50779cb95ee8745c98ad23cce7e67d752822782453da7f6b4491",
+    "dist\\assets\\dm-sans-latin-ext-600-normal-DRtaDpgU.woff": "f70e6bb2170e2ab7bfc23a021af0663dce4df0b502173c9c5135015d7fed457a",
+    "dist\\assets\\dm-sans-latin-ext-700-normal-BLI3TTWz.woff": "56084e69490970432de58b4a2406ee4daa1f58d90f9600ae3fda0e895a6355e7",
+    "dist\\assets\\dm-sans-latin-ext-700-normal-CJIcxD6K.woff2": "f6640907b94df0d227f26e2fcb6db2497d6c44c4b68f731ea1e06f5b45e2e91b",
+    "dist\\assets\\index-1y6ng6ag.css": "06f34658e04815f437899cd4cc8b2704d0cfc04f87f286f5140a35e23ae7dba9",
+    "dist\\assets\\index-DMZmJF23.js": "60015642b610a639b7e92e9e66e08353587dcb75db4078fd1201fca6ff484bf7",
+    "dist\\assets\\images\\logo\\favicon.ico": "de411a8cf1bf351c4e00e915bb831d2a21c09cd61e521dad5d9c0a58bc2cd825",
+    "dist\\assets\\images\\logo\\logo.png": "49618608db544c713225fb3351fe424159200ac6ea4cce793c629a8e671b6739"
+  },
+  "securityChecks": {
+    "trackedAddedLinesUnresolved": 0,
+    "untrackedCodeScanNonFixtureHits": 0,
+    "privateKeyMarkersInBundle": 0,
+    "lintTypechecker": "not configured/installed; no checker downloaded"
+  },
+  "fixturePortsListeningAfterCleanup": {
+    "3110": false,
+    "3120": false,
+    "3121": false
+  },
+  "operationalActivation": {
+    "performed": false,
+    "liveGoogleWritesVerified": false,
+    "remoteSQLApplied": false,
+    "deploymentPerformed": false,
+    "ownerUATAcceptance": false,
+    "prerequisites": [
+      "Latest supabase/crud.sql before ANY Sheets+Supabase release/read, even with writes disabled",
+      "Service account Editor on the spreadsheet file for write activation",
+      "SHEETS_WRITE_ENABLED=true on the intended backend environment",
+      "Owner-authorized operational smoke/UAT and deployment"
+    ]
+  },
+  "notPerformed": [
+    "Operational spreadsheet/account mutations",
+    "Remote SQL migration",
+    "Credential/sharing changes",
+    "New service/plan creation",
+    "Git commit/push",
+    "Deployment"
+  ],
+  "limitations": [
+    "No CAS against concurrent manual Google Sheets editors/sorts",
+    "Uncertain mutation receipts require owner-approved reconciliation, not automatic unlock",
+    "Fixture PASS does not establish a live Google/Supabase/Vercel connection"
+  ]
+}

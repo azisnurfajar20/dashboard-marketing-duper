@@ -8,6 +8,10 @@ import path from 'node:path';
 import { readConfig } from './config/env.mjs';
 import { requestGuard, safeErrorHandler } from './middleware/security.mjs';
 import { installAuth } from './routes/auth.mjs';
+import { installRecords } from './routes/records.mjs';
+import { createRecordsService } from './services/records.mjs';
+import { createGoogleSheetsWriter } from './services/google-sheets/writer.mjs';
+import { createGoogleSheetsCoordination } from './services/google-sheets/coordination.mjs';
 import { createDemoWorkbook } from './services/demo.mjs';
 import { createSyncService } from './services/sync.mjs';
 import { rateLimit } from 'express-rate-limit';
@@ -15,6 +19,7 @@ import { staticDashboard } from './middleware/static.mjs';
 import { assertPrivatePaths, validateServiceAccount } from './config/private.mjs';
 import { createRevocableStore } from './services/revocable-session-store.mjs';
 import { createSupabase, SupabaseSessionStore, SupabaseRateLimitStore } from './services/supabase.mjs';
+import { runWithRequestBudget } from './services/deadline.mjs';
 
 const FileStore = fileStoreFactory(session);
 
@@ -27,6 +32,7 @@ export async function createApp(options = {}) {
   const serviceAccountCredentials = config.mode === 'sheets' && !options.workbookLoader
     ? await validateServiceAccount(config.serviceAccountFile, { json: config.serviceAccountJson }) : undefined;
   const app = express();
+  app.use((req, res, next) => runWithRequestBudget(next, { workMs: options.requestBudgetMs }));
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', 'loopback');
   app.use(helmet({
@@ -68,7 +74,16 @@ export async function createApp(options = {}) {
     const { createGoogleSheetsLoader } = await import('./services/google-sheets/loader.mjs');
     workbookLoader = createGoogleSheetsLoader(config, { credentials: serviceAccountCredentials });
   }
-  const sync = await createSyncService({ mode: config.mode, spreadsheetId: config.spreadsheetId, cacheDir: options.cacheDir || config.cacheDir, workbookLoader, normalizer: options.normalizer, now: options.now, intervalMs: config.syncIntervalMs });
+  // Injected workbook-only unit fixtures must never accidentally access Google.
+  // The real Sheets loader always gets a readonly Google freshness guard.
+  const writer = config.mode === 'sheets' && config.sheetsWriteEnabled && (!options.workbookLoader || options.sheetsAuth)
+    ? createGoogleSheetsWriter(config, { credentials: serviceAccountCredentials, auth: options.sheetsAuth }) : null;
+  const coordination = config.mode === 'sheets' && (!options.workbookLoader || options.sheetsAuth)
+    ? createGoogleSheetsCoordination(config, { credentials: serviceAccountCredentials, auth: options.sheetsAuth, writer }) : null;
+  const freshness = options.freshness || (coordination ? settings => coordination.freshness(settings) : undefined);
+  const sync = await createSyncService({ mode: config.mode, spreadsheetId: config.spreadsheetId, cacheDir: options.cacheDir || config.cacheDir, workbookLoader, normalizer: options.normalizer, now: options.now, intervalMs: config.syncIntervalMs, freshness });
+  const records = writer ? createRecordsService({ coordination, sync, writer }) : null;
+  installRecords(app, { config, options, records });
   const refresh = async (req, res) => {
     if (options.autoSync !== false && !config.isVercel) sync.start();
     const result = await sync.sync();
@@ -76,14 +91,18 @@ export async function createApp(options = {}) {
   };
   app.get('/api/data', requireAuth, async (req, res) => {
     if (options.autoSync !== false && !config.isVercel) sync.start();
+    const verified = await sync.checkFreshness();
     let result = sync.snapshot();
     const attempted = result.status.lastAttemptAt && Date.parse(result.status.lastAttemptAt);
     const current = options.now?.().getTime() ?? Date.now();
     const stale = !result.status.lastSuccessAt || current - Date.parse(result.status.lastSuccessAt) >= config.syncIntervalMs;
-    if ((!result.data || (config.isVercel && stale)) && (sync.isSyncing() || !attempted || current - attempted >= 10000)) result = await sync.sync();
+    if (verified && (!result.data || (config.isVercel && stale)) && (sync.isSyncing() || !attempted || current - attempted >= 10000)) result = await sync.sync();
+    await sync.checkFreshness();
+    result = sync.snapshot();
     res.status(result.data ? 200 : 503).json(result);
   });
-  app.post('/api/sync', requireAuth, rateLimit({ ...(cloud ? { store: new SupabaseRateLimitStore(cloud, 'sync'), keyGenerator: req => req.user.id } : {}), windowMs: options.limits?.syncWindowMs || config.syncWindowMs, limit: options.limits?.syncMax || config.syncMax, standardHeaders: 'draft-8', legacyHeaders: false, validate: { xForwardedForHeader: false }, message: { error: 'Terlalu sering memperbarui data. Coba lagi sebentar.' } }), refresh);
+  // Marketing/sync limits are per-process actor limits, not shared auth storage.
+  app.post('/api/sync', requireAuth, rateLimit({ keyGenerator: req => req.user.id, windowMs: options.limits?.syncWindowMs || config.syncWindowMs, limit: options.limits?.syncMax || config.syncMax, standardHeaders: 'draft-8', legacyHeaders: false, validate: { xForwardedForHeader: false }, message: { error: 'Terlalu sering memperbarui data. Coba lagi sebentar.' } }), refresh);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan.' }));
   app.use(staticDashboard(options.distDir || config.distDir));
   app.use(safeErrorHandler);

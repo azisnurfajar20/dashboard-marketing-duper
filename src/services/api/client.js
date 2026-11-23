@@ -17,7 +17,7 @@ export function createApiClient(fetcher = (...args) => fetch(...args)) {
     catch { throw Object.assign(new Error('Respons server tidak dapat dibaca. Coba lagi sebentar.'), { code: 'INVALID_RESPONSE', status: response.status }); }
     if (!response.ok) {
       const message = typeof payload.message === 'string' ? payload.message : response.status === 401 ? 'Sesi berakhir. Silakan masuk kembali.' : 'Permintaan gagal. Silakan coba kembali.';
-      throw Object.assign(new Error(message), { status: response.status, code: response.status === 401 ? 'AUTH_REQUIRED' : typeof payload.error === 'string' ? payload.error : 'API_ERROR', payload });
+      throw Object.assign(new Error(message), { status: response.status, code: response.status === 401 ? 'AUTH_REQUIRED' : typeof payload.code === 'string' ? payload.code : typeof payload.error === 'string' ? payload.error : 'API_ERROR', fields: payload.fields || {}, payload });
     }
     return payload;
   }
@@ -29,6 +29,15 @@ export function createApiClient(fetcher = (...args) => fetch(...args)) {
     updateAccount: ({ email, currentPassword, newPassword, confirmPassword }) => request('/auth/account', { email, currentPassword, newPassword, confirmPassword }),
     data: () => request('/data'),
     sync: () => request('/sync', {}),
+    mutateRecord: async (entity, action, body) => {
+      try { return await request(`/records/${encodeURIComponent(entity)}/${encodeURIComponent(action)}`, body); }
+      catch (error) {
+        if (['NETWORK_ERROR', 'INVALID_RESPONSE'].includes(error.code)) {
+          throw Object.assign(new Error('Hasil penyimpanan belum dapat dipastikan. Jangan kirim ulang; muat ulang sumber untuk memeriksa hasilnya.'), { code: 'WRITE_UNCERTAIN' });
+        }
+        throw error;
+      }
+    },
   };
 }
 export const api = createApiClient();

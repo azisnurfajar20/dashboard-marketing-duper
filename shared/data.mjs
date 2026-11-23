@@ -21,6 +21,8 @@ const SCHEMAS = {
   },
 };
 
+export const WORKBOOK_SCHEMAS = SCHEMAS;
+
 function columnIndexes(headers, definitions) {
   const keys = headers.map(headerKey);
   return Object.fromEntries(Object.entries(definitions).map(([field, aliases]) => [
@@ -90,7 +92,11 @@ export function normalizeWorkbook(workbook) {
     code, ...record.source, column, message, severity,
   });
   const records = (tab) => workbook[tab].slice(1).flatMap((row, index) => {
-    if (!Array.isArray(row) || !row.some((value) => text(value))) return [];
+    if (!Array.isArray(row)) return [];
+    // Preserve unknown columns on deletion without treating their notes as business records.
+    const known = Object.values(schemaColumns[tab]);
+    if (tab === 'Data Tier Sekolah') workbook[tab][0].forEach((header, column) => { if (/^Tier (\d{4})$/.test(text(header))) known.push(column); });
+    if (!known.some(column => text(row[column]))) return [];
     return [{
       ...Object.fromEntries(Object.entries(schemaColumns[tab]).map(([field, column]) => [field, text(row[column])])),
       source: { tab, row: index + 2 },

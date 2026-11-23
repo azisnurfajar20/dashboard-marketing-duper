@@ -2,15 +2,17 @@ import session from 'express-session';
 import { createHash } from 'node:crypto';
 import { validateUser, verifyPassword, hashPassword } from './users.mjs';
 import { AccountError, validateAccountChange } from './account.mjs';
+import { withinBudget, DATABASE_CALL_MS } from './deadline.mjs';
 
 // This module is server-only. Never import it into src/ or expose its key.
 export function createSupabase(config, { fetchImpl = fetch } = {}) {
   const base = `${config.supabaseUrl}/rest/v1/`;
-  async function request(resource, { method = 'GET', body, prefer } = {}) {
+  async function request(resource, { method = 'GET', body, prefer, signal, responseBudget = false } = {}) {
+    return withinBudget(async signal => {
     let response;
     try {
       response = await fetchImpl(new URL(resource, base), {
-        method, redirect: 'error', signal: AbortSignal.timeout(10000),
+        method, redirect: 'error', signal,
         headers: {
           apikey: config.supabaseKey,
           // Supabase secret keys use apikey; legacy service_role JWTs also use Bearer.
@@ -20,6 +22,7 @@ export function createSupabase(config, { fetchImpl = fetch } = {}) {
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
     } catch { throw new Error('Supabase tidak dapat dihubungi. Periksa koneksi dan konfigurasi server.'); }
+    signal.throwIfAborted();
     if (!response.ok) {
       if (response.status === 409) throw new AccountError(409, 'Alamat email atau ID tidak dapat digunakan.');
       throw new Error('Permintaan database gagal. Periksa konfigurasi Supabase dan jalankan SQL pemasangan.');
@@ -27,10 +30,12 @@ export function createSupabase(config, { fetchImpl = fetch } = {}) {
     if (response.status === 204 || prefer === 'return=minimal') return null;
     const content = await response.text();
     if (!content.trim()) throw new Error('Respons database tidak lengkap. Coba lagi nanti.');
+    signal.throwIfAborted();
     try { return JSON.parse(content); }
     catch { throw new Error('Format respons database tidak valid. Coba lagi nanti.'); }
+    }, { timeoutMs: DATABASE_CALL_MS, signal, responseBudget });
   }
-  const rpc = (name, body) => request(`rpc/${name}`, { method: 'POST', body });
+  const rpc = (name, body, options = {}) => request(`rpc/${name}`, { ...options, method: 'POST', body });
   const toUser = row => validateUser({ ...row, passwordHash: row.password_hash });
   const repository = {
     async readUsers() {
@@ -69,7 +74,7 @@ export class SupabaseSessionStore extends session.Store {
     const key = createHash('sha256').update(`${this.namespace}:${sid}`).digest('hex');
     this.client.rpc('marketing_session', {
       p_op: operation, p_sid: key, p_value: value || null, p_ttl_seconds: Math.ceil(this.ttlMs / 1000),
-    }).then(result => callback?.(null, result), () => callback?.(new Error('Penyimpanan sesi tidak tersedia.')));
+    }, { responseBudget: true }).then(result => callback?.(null, result), () => callback?.(new Error('Penyimpanan sesi tidak tersedia.')));
   }
   get(sid, callback) { this.run('get', sid, null, callback); }
   set(sid, value, callback) { this.run('set', sid, value, callback); }
