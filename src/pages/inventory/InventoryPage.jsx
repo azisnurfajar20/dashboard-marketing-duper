@@ -34,7 +34,12 @@ function InventoryDialog({ item, action, revision, onClose, onSaved }) {
   const [blocked, setBlocked] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const view = action === 'view';
-  useEffect(() => { const previous = document.activeElement; dialog.current.showModal(); return () => { dialog.current.close(); previous?.focus?.(); }; }, []);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const element = dialog.current;
+    element.showModal();
+    return () => { if (element.open) element.close(); if (previous?.isConnected) previous.focus(); };
+  }, []);
   async function submit(event) {
     event.preventDefault();
     if (busy || blocked || view || (action === 'delete' && !confirmed)) return;

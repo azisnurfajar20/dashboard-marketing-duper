@@ -52,9 +52,35 @@ async function openApp(t, { canManageData = true, user = approvedUser, path = '#
     return fulfillJson(route, { code: 'FIXTURE_REFUSED', message: 'Mutation success must use the isolated production fixture, not a fabricated response.' }, 400);
   });
   await page.goto(`${origin}/${path}`, { waitUntil: 'domcontentloaded' });
-  await page.getByTestId('page-schools').or(page.getByTestId('page-school-detail')).or(page.getByTestId('page-visits')).or(page.getByTestId('page-tiers')).or(page.getByTestId('page-account')).or(page.getByRole('button', { name: 'Login', exact: true })).waitFor({ timeout: 8000 }).catch(async error => { throw new Error(`${error.message}\nRequests: ${JSON.stringify(requests)}\nPage errors: ${pageErrors.join('; ')}\nBody: ${await page.locator('body').innerText()}`); });
-  return { page, requests, context };
+  await page.getByTestId('page-schools').or(page.getByTestId('page-school-detail')).or(page.getByTestId('page-visits')).or(page.getByTestId('page-tiers')).or(page.getByTestId('page-account')).or(page.getByRole('heading', { name: 'Inventaris Barang' })).or(page.getByRole('button', { name: 'Login', exact: true })).waitFor({ timeout: 8000 }).catch(async error => { throw new Error(`${error.message}\nRequests: ${JSON.stringify(requests)}\nPage errors: ${pageErrors.join('; ')}\nBody: ${await page.locator('body').innerText()}`); });
+  return { page, requests, context, pageErrors };
 }
+
+test('inventory create and delete close their dialogs without blanking the page', async t => {
+  const original = { id_barang: 'INV-001', nama_barang: 'Banner uji', kategori: 'Media Promosi', divisi: 'Marketing Offline', jumlah: '1', satuan: 'Pcs', kondisi: 'Baik', lokasi: 'Kantor Marketing', penanggung_jawab: 'Tim Fixture', tanggal_update: '15/12/2026', keterangan: '' };
+  let records = [original], inventoryRevision = revision;
+  const response = route => fulfillJson(route, { records, revision: inventoryRevision, canWrite: true });
+  const { page, pageErrors, requests } = await openApp(t, { path: '#/inventory', handlers: {
+    '/api/inventory': response,
+    '/api/inventory/create': route => { records = [...records, { ...original, ...route.request().postDataJSON().values, id_barang: 'INV-002' }]; inventoryRevision = 'b'.repeat(64); return response(route); },
+    '/api/inventory/delete': route => { records = records.filter(item => item.id_barang !== route.request().postDataJSON().id); inventoryRevision = 'c'.repeat(64); return response(route); },
+  } });
+  await page.getByRole('button', { name: 'Tambah barang' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Tambah barang' });
+  for (const [label, value] of [['Nama barang', 'Spanduk uji'], ['Kategori', 'Media Promosi'], ['Jumlah', '2'], ['Satuan', 'Pcs'], ['Kondisi', 'Baik'], ['Lokasi', 'Gudang'], ['Penanggung jawab', 'Tim Fixture']]) await dialog.getByLabel(label, { exact: true }).fill(value);
+  await dialog.getByLabel('Divisi', { exact: true }).selectOption('Marketing Online');
+  await dialog.getByRole('button', { name: 'Simpan ke Google Sheets' }).click();
+  await page.getByText('Spanduk uji', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'Inventaris Barang' }).count(), 1);
+  await page.getByRole('button', { name: 'Hapus' }).last().click();
+  const deleting = page.getByRole('dialog', { name: 'Hapus barang' });
+  await deleting.getByRole('checkbox').check();
+  await deleting.getByRole('button', { name: 'Hapus barang' }).click();
+  await page.getByRole('heading', { name: 'Inventaris Barang' }).waitFor();
+  assert.equal(await page.getByText('Spanduk uji', { exact: true }).count(), 0);
+  assert.deepEqual(pageErrors, []);
+  assert.equal(requests.filter(item => item.path.startsWith('/api/inventory/')).length, 2);
+});
 async function renderWithContext(path, context = {}, props = {}) {
   const [{ DashboardContext }, { default: Component }] = await Promise.all([vite.ssrLoadModule('/src/context/DashboardContext.jsx'), vite.ssrLoadModule(path)]);
   const warnings = [];
