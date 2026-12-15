@@ -1,4 +1,4 @@
-const pages = new Set(['dashboard', 'schools', 'tiers', 'visits', 'follow-ups', 'data-status', 'account', 'login']);
+const pages = new Set(['dashboard', 'schools', 'tiers', 'visits', 'follow-ups', 'inventory', 'data-status', 'account', 'login']);
 
 export function parseRoute(hash = '') {
   const [rawPath, query = ''] = hash.replace(/^#/, '').split('?');

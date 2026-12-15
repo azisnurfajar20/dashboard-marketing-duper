@@ -88,6 +88,7 @@ npx playwright install chromium
 6. **Follow-up** — terlambat, hari ini, mendatang, belum dijadwalkan, selesai, dibatalkan, status belum diisi, dan tanggal bermasalah.
 7. **Status data** — koneksi, sinkronisasi terakhir, masalah data beserta tab dan nomor baris sumber.
 8. **Pengaturan akun** — ubah email login dan/atau password milik sendiri dengan konfirmasi password saat ini; setelah disimpan harus login ulang. Panduan: `docs/ACCOUNT.md`. Ini tidak mengubah akun Google atau isi spreadsheet.
+9. **Inventaris Barang** — cari dan filter barang berdasarkan divisi; akun approved dapat menambah, melihat, mengedit, dan menghapus barang pada tab `Inventaris` di spreadsheet yang sama. ID `INV-001` dan seterusnya dibuat di server, dan nomor tertinggi disimpan sebagai metadata spreadsheet agar tidak dipakai ulang setelah penghapusan. `Divisi` berada di kolom ke-11 tab yang sudah ada.
 
 Tahun tier dan periode aktivitas adalah kontrol terpisah. **Marketing penanggung jawab** mengacu pada sekolah; **marketing pelaksana** mengacu pada kunjungan. Dashboard tidak menghitung calon siswa, DP, konversi, atau jumlah siswa kelas XII.
 

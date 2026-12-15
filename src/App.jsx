@@ -15,6 +15,7 @@ import VisitsPage from './pages/visits/VisitsPage.jsx';
 import FollowUpsPage from './pages/follow-ups/FollowUpsPage.jsx';
 import DataStatusPage from './pages/data-status/DataStatusPage.jsx';
 import AccountPage from './pages/account/AccountPage.jsx';
+import InventoryPage from './pages/inventory/InventoryPage.jsx';
 import RecordDialog from './components/shared/RecordDialog.jsx';
 
 export default function App() {
@@ -209,6 +210,7 @@ export default function App() {
 
   let page;
   if (route.page === 'account') page = <AccountPage/>;
+  else if (route.page === 'inventory') page = <InventoryPage/>;
   else if (!payload?.data) page = route.page === 'data-status' ? <DataStatusPage/> : <div className="data-loading" role="status">{loading ? <><div className="spinner-border text-primary"/><h1>Menyiapkan data marketing</h1><p>Memuat data yang diizinkan untuk akun Anda.</p></> : <><AlertCircle size={32}/><h1>Data belum tersedia</h1><p>{dataError || 'Sumber data belum dapat dimuat. Tidak ada data pengganti yang ditampilkan.'}</p><button className="btn btn-primary" onClick={() => loadData()}>Coba muat lagi</button><a href={href('data-status')} onClick={e => { e.preventDefault(); window.location.hash = href('data-status'); }}>Periksa status sumber data</a><a href={href('data-status')} onClick={e => { e.preventDefault(); sync(); }}>Coba sinkronkan sumber</a></>}</div>;
   else {
     switch (route.page) {

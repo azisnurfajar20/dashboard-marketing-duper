@@ -1,0 +1,6 @@
+.inventory-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 16px; }
+.inventory-page .page-heading-actions { flex-wrap: wrap; }
+.inventory-page .data-table { min-width: 1050px; }
+.inventory-page .record-actions { min-width: 180px; }
+.inventory-loading { padding: 24px; color: var(--muted); }
+@media (max-width: 575px) { .inventory-filters { grid-template-columns: 1fr; } }

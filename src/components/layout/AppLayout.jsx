@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutDashboard, Building2, Layers, CalendarDays, Flag, Database, UserRoundCog, Menu, X, Search, LogOut, ChevronRight, ExternalLink, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, Building2, Layers, CalendarDays, Flag, Database, UserRoundCog, Package, Menu, X, Search, LogOut, ChevronRight, ExternalLink, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { useDashboard } from '../../context/DashboardContext.jsx';
 import { initials, spreadsheetHref, formatTimestamp } from '../../utils/format.mjs';
 import Brand from './Brand.jsx';
@@ -9,6 +9,7 @@ const navigation = [
   { label: 'Tier sekolah', page: 'tiers', icon: Layers },
   { label: 'Riwayat kunjungan', page: 'visits', icon: CalendarDays },
   { label: 'Follow-up', page: 'follow-ups', icon: Flag },
+  { label: 'Inventaris Barang', page: 'inventory', icon: Package },
   { label: 'Status data', page: 'data-status', icon: Database },
   { label: 'Pengaturan akun', page: 'account', icon: UserRoundCog },
 ];
@@ -60,7 +61,7 @@ export default function AppLayout({ children, page, user, status, onLogout, logo
       <div className="sidebar-brand"><Brand/><button className="icon-button sidebar-close" aria-label="Tutup navigasi" onClick={() => setOpen(false)}><X size={20}/></button></div>
       <div className="workspace-name"><span className="workspace-dot"/> Marketing Offline<span className="workspace-version">V1</span></div>
       <div className="nav-group-label">RUANG KERJA</div>
-      <nav>{navigation.slice(0, 5).map(({ label, page: destination, icon: Icon }) => <a key={destination} className={`nav-item-link ${activePage === destination ? 'active' : ''}`} href={navHref(destination)} aria-current={activePage === destination ? 'page' : undefined} onClick={() => setOpen(false)}><Icon size={19}/><span>{label}</span>{activePage === destination && <span className="nav-active-dot"/>}</a>)}</nav>
+      <nav>{navigation.slice(0, 6).map(({ label, page: destination, icon: Icon }) => <a key={destination} className={`nav-item-link ${activePage === destination ? 'active' : ''}`} href={navHref(destination)} aria-current={activePage === destination ? 'page' : undefined} onClick={() => setOpen(false)}><Icon size={19}/><span>{label}</span>{activePage === destination && <span className="nav-active-dot"/>}</a>)}</nav>
       <div className="nav-group-label data-nav-label">PENGELOLAAN</div>
       <nav><a className={`nav-item-link ${activePage === 'data-status' ? 'active' : ''}`} href={navHref('data-status')} aria-current={activePage === 'data-status' ? 'page' : undefined} onClick={() => setOpen(false)}><Database size={19}/><span>Status data</span><span className={`connection-dot ${status?.connection === 'error' ? 'error' : ''}`}/></a><a className={`nav-item-link ${activePage === 'account' ? 'active' : ''}`} href="#/account" aria-current={activePage === 'account' ? 'page' : undefined} onClick={() => setOpen(false)}><UserRoundCog size={19}/><span>Pengaturan akun</span>{activePage === 'account' && <span className="nav-active-dot"/>}</a></nav>
       <div className="sidebar-bottom">

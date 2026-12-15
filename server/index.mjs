@@ -26,8 +26,8 @@ export async function startServer(options = {}) {
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   try {
     const running = await startServer();
-    const { appOrigin, mode } = running.app.locals.config;
-    console.log(`Marketing dashboard: ${appOrigin} — ${mode === 'demo' ? 'DEMO / data sepenuhnya fiktif' : 'Google Sheets / akses baca saja'}`);
+    const { appOrigin, mode, sheetsWriteEnabled } = running.app.locals.config;
+    console.log(`Marketing dashboard: ${appOrigin} — ${mode === 'demo' ? 'DEMO / data sepenuhnya fiktif' : `Google Sheets / ${sheetsWriteEnabled ? 'CRUD aktif' : 'akses baca saja'}`}`);
     let stopping = false;
     const shutdown = async () => {
       if (stopping) return;

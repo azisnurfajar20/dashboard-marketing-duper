@@ -29,6 +29,8 @@ export function createApiClient(fetcher = (...args) => fetch(...args)) {
     updateAccount: ({ email, currentPassword, newPassword, confirmPassword }) => request('/auth/account', { email, currentPassword, newPassword, confirmPassword }),
     data: () => request('/data'),
     sync: () => request('/sync', {}),
+    inventory: () => request('/inventory'),
+    mutateInventory: (action, body) => request(`/inventory/${encodeURIComponent(action)}`, body),
     mutateRecord: async (entity, action, body) => {
       try { return await request(`/records/${encodeURIComponent(entity)}/${encodeURIComponent(action)}`, body); }
       catch (error) {
