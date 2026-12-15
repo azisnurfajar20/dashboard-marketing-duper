@@ -57,9 +57,9 @@ function cell(sheetId, row, col, value) {
   return { updateCells: { range: { sheetId, startRowIndex: row, endRowIndex: row + 1, startColumnIndex: col, endColumnIndex: col + 1 }, rows: [{ values: [{ ...(value === '' ? {} : { userEnteredValue: { stringValue: String(value) } }) }] }], fields: 'userEnteredValue' } };
 }
 
-export function createInventoryService(config, { readAuth, writeAuth } = {}) {
-  const reader = createSheetsClient(config, { auth: readAuth, scope: SHEETS_SCOPE });
-  const writer = createSheetsClient(config, { auth: writeAuth, scope: SHEETS_WRITE_SCOPE });
+export function createInventoryService(config, { readAuth, writeAuth, credentials } = {}) {
+  const reader = createSheetsClient(config, { auth: readAuth, credentials, scope: SHEETS_SCOPE });
+  const writer = createSheetsClient(config, { auth: writeAuth, credentials, scope: SHEETS_WRITE_SCOPE });
   async function inspect(withGrid = false) {
     try {
       const url = new URL(reader.base);

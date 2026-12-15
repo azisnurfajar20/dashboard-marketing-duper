@@ -86,7 +86,7 @@ export async function createApp(options = {}) {
   const sync = await createSyncService({ mode: config.mode, spreadsheetId: config.spreadsheetId, cacheDir: options.cacheDir || config.cacheDir, workbookLoader, normalizer: options.normalizer, now: options.now, intervalMs: config.syncIntervalMs, freshness });
   const records = writer ? createRecordsService({ coordination, sync, writer }) : null;
   installRecords(app, { config, options, records });
-  if (config.mode === 'sheets') installInventory(app, { config, inventory: createInventoryService(config, { readAuth: options.sheetsAuth, writeAuth: options.sheetsAuth }) });
+  if (config.mode === 'sheets') installInventory(app, { config, inventory: createInventoryService(config, { credentials: serviceAccountCredentials, readAuth: options.sheetsAuth, writeAuth: options.sheetsAuth }) });
   const refresh = async (req, res) => {
     if (options.autoSync !== false && !config.isVercel) sync.start();
     const result = await sync.sync();

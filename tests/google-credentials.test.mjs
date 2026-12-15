@@ -126,9 +126,10 @@ test('Sheets startup and authenticated reads accept secret JSON without a creden
       requests.push(options);
       assert.equal(options.responseType, 'stream');
       const url = new URL(options.url);
+      const inventory = url.searchParams.getAll('ranges').includes("'Inventaris'") || url.searchParams.get('fields')?.startsWith('sheets(properties(sheetId,title,gridProperties');
       const payload = url.pathname.endsWith('/values:batchGet')
-        ? { valueRanges: SHEET_TABS.map(tab => ({ values: workbook[tab] })) }
-        : { spreadsheetId: 'fixture-spreadsheet-env-json', sheets: SHEET_TABS.map((title, sheetId) => ({ properties: { title, sheetId, sheetType: 'GRID', gridProperties: { rowCount: 1000, columnCount: 30 } } })) };
+        ? { valueRanges: inventory ? [{ values: [['Id Barang', 'Nama Barang', 'Kategori', 'Jumlah', 'Satuan', 'Kondisi', 'Lokasi', 'PJ', 'Tanggal Update', 'Keterangan', 'Divisi'], ['INV-001']] }] : SHEET_TABS.map(tab => ({ values: workbook[tab] })) }
+        : { spreadsheetId: 'fixture-spreadsheet-env-json', sheets: (inventory ? ['Inventaris'] : SHEET_TABS).map((title, sheetId) => ({ properties: { title, sheetId, sheetType: 'GRID', gridProperties: { rowCount: 1000, columnCount: 30 } } })) };
       return { status: 200, data: new Response(JSON.stringify(payload)).body };
     } };
   };
@@ -155,6 +156,8 @@ test('Sheets startup and authenticated reads accept secret JSON without a creden
   assert.equal(response.body.status.mode, 'sheets');
   assert.equal(response.body.status.connection, 'connected');
   assert.ok(response.body.data.schools.length > 0);
+  const inventory = await get('/api/inventory').expect(200);
+  assert.equal(inventory.body.records[0].id_barang, 'INV-001');
   assert.ok(requests.length >= 3, 'freshness must bracket the raw workbook read');
   assert.ok(requests.every(item => item.method === 'GET'), 'clean workbook reads never write metadata or logs');
   const raw = requests.find(item => new URL(item.url).pathname.endsWith('/values:batchGet'));
